@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ロマンのある地球時計</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+    /* 全体の設定：宇宙空間 */
+    body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #050510;
+        color: #fff;
+        font-family: 'Share Tech Mono', monospace;
+        overflow: hidden;
+    }
+
+    /* 星空の背景 */
+    .space-background {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image: 
+            radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 160px 120px, #eef0ff, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 240px 90px, #ffffff, rgba(0,0,0,0));
+        background-repeat: repeat;
+        background-size: 300px 300px;
+        z-index: 1;
+        opacity: 0.6;
+    }
+
+    /* メインレイアウト */
+    .container {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        z-index: 10;
+    }
+
+    /* 左半分：地球エリア */
+    .earth-pane {
+        flex: 6.5; /* 左側を大きめに */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    /* 右半分：時計エリア */
+    .clock-pane {
+        flex: 3.5;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding-left: 5%;
+        background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(10,20,40,0.5) 100%);
+    }
+
+    /* 地球本体 */
+    .earth {
+        width: 65vh;
+        height: 65vh;
+        border-radius: 50%;
+        position: relative;
+        overflow: hidden;
+        /* 基本の海の色 */
+        background: radial-gradient(circle at 50% 50%, #1a5b8c, #072a4f);
+        box-shadow: 0 0 50px rgba(26, 91, 140, 0.4);
+        transition: all 2s ease;
+    }
+
+    /* 大陸の表現 (擬似的に日本周辺を描画) */
+    .map {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        /* 日本列島風の抽象的なシルエットをCSSグラデーションで配置 */
+        background-image: 
+            radial-gradient(ellipse at 75% 45%, #2d5a32 0%, transparent 5%),  /* 北海道 */
+            radial-gradient(ellipse at 70% 52%, #326638 0%, transparent 8%),  /* 本州 */
+            radial-gradient(ellipse at 65% 58%, #2d5a32 0%, transparent 4%),  /* 四国・九州 */
+            radial-gradient(ellipse at 30% 40%, #294c2b 0%, transparent 25%), /* アジア大陸 */
+            radial-gradient(ellipse at 85% 80%, #294c2b 0%, transparent 15%); /* オーストラリア方面 */
+        opacity: 0.8;
+        filter: blur(1px);
+    }
+
+    /* 日本の夜景（光の粒） */
+    .city-lights {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            radial-gradient(1px 1px at 73% 47%, #ffeaa7, transparent),
+            radial-gradient(1.5px 1.5px at 70% 52%, #fdcb6e, transparent), /* 東京周辺 */
+            radial-gradient(1px 1px at 68% 54%, #ffeaa7, transparent), /* 名古屋・大阪 */
+            radial-gradient(1px 1px at 65% 58%, #fdcb6e, transparent), /* 福岡 */
+            radial-gradient(2px 2px at 25% 45%, #ffeaa7, transparent), /* 大陸の都市 */
+            radial-gradient(1px 1px at 30% 35%, #ffeaa7, transparent);
+        opacity: 0; /* デフォルトは非表示（昼） */
+        transition: opacity 3s ease;
+    }
+
+    /* 動く雲 */
+    .clouds {
+        position: absolute;
+        width: 200%;
+        height: 100%;
+        background-image: 
+            radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 10%),
+            radial-gradient(circle at 40% 60%, rgba(255,255,255,0.3) 0%, transparent 15%),
+            radial-gradient(circle at 70% 40%, rgba(255,255,255,0.5) 0%, transparent 12%),
+            radial-gradient(circle at 90% 70%, rgba(255,255,255,0.3) 0%, transparent 8%),
+            radial-gradient(circle at 120% 20%, rgba(255,255,255,0.4) 0%, transparent 10%);
+        filter: blur(8px);
+        animation: moveClouds 60s linear infinite;
+    }
+
+    @keyframes moveClouds {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    /* 大気と光と影（時間で変化する部分） */
+    .atmosphere {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        /* 球体に立体感を持たせる内側シャドウ */
+        box-shadow: inset -20px -20px 50px rgba(0,0,0,0.8), 
+                    inset 10px 10px 30px rgba(255,255,255,0.2);
+        transition: box-shadow 3s ease, background 3s ease;
+    }
+
+    /* デジタル時計のスタイル */
+    .time {
+        font-size: 6rem;
+        line-height: 1;
+        letter-spacing: 0.05em;
+        text-shadow: 0 0 20px rgba(0, 200, 255, 0.5);
+    }
+    .date-wrapper {
+        display: flex;
+        align-items: baseline;
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+    .date {
+        font-size: 2rem;
+        color: #8ab4f8;
+    }
+    .period-label {
+        font-size: 1.2rem;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.1);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        transition: all 1s ease;
+    }
+</style>
+</head>
+<body>
+
+<div class="space-background"></div>
+
+<div class="container">
+    <div class="earth-pane">
+        <div class="earth" id="earth">
+            <div class="map"></div>
+            <div class="city-lights" id="cityLights"></div>
+            <div class="clouds"></div>
+            <div class="atmosphere" id="atmosphere"></div>
+        </div>
+    </div>
+
+    <div class="clock-pane">
+        <div class="date-wrapper">
+            <div class="date" id="dateDisplay">2026/01/01</div>
+            <div class="period-label" id="periodLabel">DAY</div>
+        </div>
+        <div class="time" id="timeDisplay">00:00:00</div>
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        
+        // 日付の取得
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        document.getElementById('dateDisplay').textContent = `${year}/${month}/${day}`;
+
+        // 時間の取得
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('timeDisplay').textContent = `${hours}:${minutes}:${seconds}`;
+
+        // 時間帯に応じた地球の演出切り替え
+        const currentHour = now.getHours();
+        const atmosphere = document.getElementById('atmosphere');
+        const cityLights = document.getElementById('cityLights');
+        const periodLabel = document.getElementById('periodLabel');
+
+        if (currentHour >= 5 && currentHour < 8) {
+            // 【朝】日の出（右下からオレンジ色の光）
+            atmosphere.style.boxShadow = "inset -50px -30px 60px rgba(0,0,0,0.6), inset 30px 20px 60px rgba(255, 120, 50, 0.5)";
+            atmosphere.style.background = "linear-gradient(135deg, rgba(255,150,50,0.2) 0%, transparent 50%)";
+            cityLights.style.opacity = "0.2";
+            periodLabel.textContent = "MORNING";
+            periodLabel.style.color = "#ff9a55";
+        } 
+        else if (currentHour >= 8 && currentHour < 17) {
+            // 【昼】全体が明るい（左上から太陽光）
+            atmosphere.style.boxShadow = "inset -30px -30px 60px rgba(0,0,0,0.7), inset 20px 20px 40px rgba(255,255,255,0.4)";
+            atmosphere.style.background = "transparent";
+            cityLights.style.opacity = "0";
+            periodLabel.textContent = "DAYTIME";
+            periodLabel.style.color = "#8ab4f8";
+        } 
+        else if (currentHour >= 17 && currentHour < 19) {
+            // 【夕方】夕焼け（左上から赤っぽい光、右下から暗闇）
+            atmosphere.style.boxShadow = "inset -60px -40px 80px rgba(0,0,0,0.8), inset 20px 20px 50px rgba(255, 80, 50, 0.4)";
+            atmosphere.style.background = "linear-gradient(135deg, rgba(200,50,50,0.2) 0%, transparent 60%)";
+            cityLights.style.opacity = "0.5";
+            periodLabel.textContent = "EVENING";
+            periodLabel.style.color = "#ff7675";
+        } 
+        else {
+            // 【夜】宇宙から見た夜景（全体が暗く、街の明かりが光る）
+            atmosphere.style.boxShadow = "inset -120px -120px 150px rgba(0,0,0,0.9), inset 10px 10px 30px rgba(255,255,255,0.05)";
+            atmosphere.style.background = "rgba(0,0,0,0.4)";
+            cityLights.style.opacity = "1"; // 夜景を表示
+            periodLabel.textContent = "NIGHT";
+            periodLabel.style.color = "#a29bfe";
+        }
+    }
+
+    // 初回実行と1秒ごとの更新
+    updateClock();
+    setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
